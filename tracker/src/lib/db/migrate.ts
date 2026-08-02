@@ -10,7 +10,8 @@ import { Pool } from "pg";
 async function main() {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL is required to run migrations");
-  const schemaName = process.env.TRACKER_DB_SCHEMA ?? "tracker";
+  // Fixed schema name — must match the one baked into the generated SQL.
+  const schemaName = "tracker";
 
   const pool = new Pool({
     connectionString: url,

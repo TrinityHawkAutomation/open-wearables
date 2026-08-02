@@ -7,5 +7,5 @@ export default defineConfig({
   dbCredentials: {
     url: process.env.DATABASE_URL ?? "postgres://localhost:5432/postgres",
   },
-  schemaFilter: [process.env.TRACKER_DB_SCHEMA ?? "tracker"],
+  schemaFilter: ["tracker"],
 });

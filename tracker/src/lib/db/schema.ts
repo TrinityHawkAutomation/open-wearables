@@ -1,9 +1,11 @@
 import { pgSchema, text, timestamp, doublePrecision, date, uuid } from "drizzle-orm/pg-core";
 
 // Everything this app owns lives in a dedicated schema so it never collides
-// with the Open Wearables platform tables (they can share one Postgres).
-const schemaName = process.env.TRACKER_DB_SCHEMA ?? "tracker";
-export const tracker = pgSchema(schemaName);
+// with the Open Wearables platform tables (they can share one Postgres). The
+// name is fixed: drizzle-kit bakes it into the generated migration SQL, so it
+// cannot be varied at runtime without regenerating migrations.
+export const TRACKER_SCHEMA = "tracker";
+export const tracker = pgSchema(TRACKER_SCHEMA);
 
 /**
  * A goal/target for one metric. `targetDate` is optional — for "reach X by a

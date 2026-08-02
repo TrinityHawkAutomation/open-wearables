@@ -26,7 +26,6 @@ export const config = {
   },
   db: {
     url: () => required("DATABASE_URL"),
-    schema: optional("TRACKER_DB_SCHEMA", "tracker"),
   },
   coaching: {
     apiKey: () => process.env.ANTHROPIC_API_KEY || "",

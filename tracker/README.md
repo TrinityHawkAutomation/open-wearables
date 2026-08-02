@@ -43,8 +43,7 @@ Copy `.env.example` to `.env` and fill in:
 | `OPEN_WEARABLES_API_URL` | Base URL of your Open Wearables backend. On Railway use the private URL, e.g. `http://backend.railway.internal:8000`. |
 | `OPEN_WEARABLES_API_KEY` | API key from the Open Wearables portal → **Credentials**. Stays server-side. |
 | `OPEN_WEARABLES_USER_ID` | UUID of the user whose Apple Health data this app tracks. |
-| `DATABASE_URL` | Postgres for this app's own tables (goals + logged calories). Can be the same Postgres as the platform — a dedicated schema is used. |
-| `TRACKER_DB_SCHEMA` | Schema name (default `tracker`) so it never collides with platform tables. |
+| `DATABASE_URL` | Postgres for this app's own tables (goals + logged calories). Can be the same Postgres as the platform — a dedicated `tracker` schema is created and used, so there's no collision. |
 | `DATABASE_SSL` | `true` for managed Postgres that requires TLS (e.g. Neon). Leave unset for Railway's private Postgres. |
 | `ANTHROPIC_API_KEY` | Optional. Enables Claude-written coaching. Without it, coaching still works (deterministic text). |
 | `COACHING_MODEL` | Optional Claude model override (default `claude-sonnet-5`). |
