@@ -185,6 +185,8 @@ export interface RawBundle {
   sleep: SleepSummary[];
   recovery: RecoverySummary[];
   weight: TimeSeriesSample[];
+  restingHr: TimeSeriesSample[];
+  hrv: TimeSeriesSample[];
   caloriesIn: DailyPoint[];
 }
 
@@ -203,8 +205,16 @@ export function buildDailySeries(raw: RawBundle): DailySeries {
   series.distance_km = toDaily(raw.activity.map((a) => [a.date, div(a.distance_meters, 1000)]));
   series.active_minutes = toDaily(raw.activity.map((a) => [a.date, num(a.active_minutes)]));
 
-  series.resting_heart_rate_bpm = toDaily(raw.recovery.map((r) => [r.date, num(r.resting_heart_rate_bpm)]));
-  series.hrv_sdnn_ms = toDaily(raw.recovery.map((r) => [r.date, num(r.avg_hrv_sdnn_ms)]));
+  // Prefer timeseries (populated for Apple Health); fall back to the recovery
+  // summary for providers that only expose these there.
+  const rhrFromTs = toDaily(raw.restingHr.map((r) => [localDay(r.timestamp), r.value]));
+  series.resting_heart_rate_bpm = rhrFromTs.length
+    ? rhrFromTs
+    : toDaily(raw.recovery.map((r) => [r.date, num(r.resting_heart_rate_bpm)]));
+  const hrvFromTs = toDaily(raw.hrv.map((r) => [localDay(r.timestamp), r.value]));
+  series.hrv_sdnn_ms = hrvFromTs.length
+    ? hrvFromTs
+    : toDaily(raw.recovery.map((r) => [r.date, num(r.avg_hrv_sdnn_ms)]));
 
   series.sleep_hours = toDaily(raw.sleep.map((s) => [s.date, div(s.duration_minutes, 60)]));
   series.sleep_efficiency_percent = toDaily(raw.sleep.map((s) => [s.date, num(s.efficiency_percent)]));

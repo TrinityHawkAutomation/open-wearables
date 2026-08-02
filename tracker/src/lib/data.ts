@@ -27,14 +27,29 @@ function isoDay(d: Date): string {
 export async function loadDailySeries(days: number): Promise<{ series: DailySeries; range: DateRange }> {
   const range = rangeForDays(days);
 
-  const [activity, sleep, recovery, weight, caloriesIn] = await Promise.all([
+  // Weight, resting HR and HRV are exposed as timeseries. For Apple Health the
+  // recovery-summary endpoint is empty (only recovery-scoring providers like
+  // Whoop/Oura populate it), so we source these from timeseries and keep the
+  // recovery summary as a fallback.
+  const [activity, sleep, recovery, vitals, caloriesIn] = await Promise.all([
     owClient.activitySummaries(range.start, range.end).catch(() => []),
     owClient.sleepSummaries(range.start, range.end).catch(() => []),
     owClient.recoverySummaries(range.start, range.end).catch(() => []),
-    owClient.timeseries(["weight"], range.start, range.end, "1hour").catch(() => []),
+    owClient
+      .timeseries(["weight", "resting_heart_rate", "heart_rate_variability_sdnn"], range.start, range.end, "1hour")
+      .catch(() => []),
     calorieDailyPoints(isoDay(range.start), isoDay(range.end)).catch(() => []),
   ]);
 
-  const raw: RawBundle = { activity, sleep, recovery, weight, caloriesIn };
+  const byType = (t: string) => vitals.filter((s) => s.type === t);
+  const raw: RawBundle = {
+    activity,
+    sleep,
+    recovery,
+    weight: byType("weight"),
+    restingHr: byType("resting_heart_rate"),
+    hrv: byType("heart_rate_variability_sdnn"),
+    caloriesIn,
+  };
   return { series: buildDailySeries(raw), range };
 }

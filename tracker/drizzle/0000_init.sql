@@ -1,4 +1,4 @@
-CREATE SCHEMA "tracker";
+CREATE SCHEMA IF NOT EXISTS "tracker";
 --> statement-breakpoint
 CREATE TABLE "tracker"."calorie_entries" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
