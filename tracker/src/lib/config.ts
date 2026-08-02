@@ -26,6 +26,9 @@ export const config = {
   },
   db: {
     url: () => required("DATABASE_URL"),
+    // When unset, goals & calorie logging are disabled but the read-only
+    // analytics (summaries, trends, forecasts) still work.
+    configured: () => Boolean(process.env.DATABASE_URL),
   },
   coaching: {
     apiKey: () => process.env.ANTHROPIC_API_KEY || "",

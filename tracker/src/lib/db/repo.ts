@@ -4,9 +4,23 @@ import { asc, eq, gte, lte, and } from "drizzle-orm";
 
 import { getDb } from "./index";
 import { calorieEntries, goals, type CalorieEntry, type Goal } from "./schema";
+import { config } from "@/lib/config";
 import type { DailyPoint } from "@/lib/analytics/metrics";
 
+/** Thrown by write operations when no database is configured. */
+export class DbNotConfiguredError extends Error {
+  constructor() {
+    super("Database not configured (DATABASE_URL is unset); persistence is disabled.");
+    this.name = "DbNotConfiguredError";
+  }
+}
+
+function requireDb() {
+  if (!config.db.configured()) throw new DbNotConfiguredError();
+}
+
 export async function listGoals(): Promise<Goal[]> {
+  if (!config.db.configured()) return [];
   return getDb().select().from(goals).orderBy(asc(goals.metricKey));
 }
 
@@ -21,6 +35,7 @@ export async function upsertGoal(input: {
   targetDate?: string | null;
   note?: string | null;
 }): Promise<Goal> {
+  requireDb();
   const [row] = await getDb()
     .insert(goals)
     .values({
@@ -43,6 +58,7 @@ export async function upsertGoal(input: {
 }
 
 export async function deleteGoal(metricKey: string): Promise<void> {
+  requireDb();
   await getDb().delete(goals).where(eq(goals.metricKey, metricKey));
 }
 
@@ -54,6 +70,7 @@ export async function upsertCalorieEntry(input: {
   fatG?: number | null;
   note?: string | null;
 }): Promise<CalorieEntry> {
+  requireDb();
   const [row] = await getDb()
     .insert(calorieEntries)
     .values({
@@ -80,10 +97,12 @@ export async function upsertCalorieEntry(input: {
 }
 
 export async function deleteCalorieEntry(day: string): Promise<void> {
+  requireDb();
   await getDb().delete(calorieEntries).where(eq(calorieEntries.day, day));
 }
 
 export async function listCalorieEntries(start: string, end: string): Promise<CalorieEntry[]> {
+  if (!config.db.configured()) return [];
   return getDb()
     .select()
     .from(calorieEntries)
